@@ -154,6 +154,7 @@ namespace Eto.GtkSharp.Forms
 
 		public void Attach(object context)
 		{
+			MainThreadID = Thread.CurrentThread.ManagedThreadId;
 			attached = true;
 			Control = context as Gtk.Application;
 		}
