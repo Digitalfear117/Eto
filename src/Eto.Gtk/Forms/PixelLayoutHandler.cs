@@ -30,18 +30,13 @@ namespace Eto.GtkSharp.Forms
 		{
 			var ctl = child.GetGtkControlHandler();
 
+			var widget = ctl.ContainerControl;
+			if (widget.Parent != null)
+				((Gtk.Container)widget.Parent).Remove(widget);
 #if GTK3
-			var widget = ctl.ContainerControl;
-			if (widget.Parent != null)
-				((Gtk.Container)widget.Parent).Remove(widget);
-			widget.ShowAll();
 			widget = new EtoVBox { Child = widget };
-#else
-			var widget = ctl.ContainerControl;
-			if (widget.Parent != null)
-				((Gtk.Container)widget.Parent).Remove(widget);
-			widget.ShowAll();
 #endif
+			widget.ShowAll();
 			Control.Put(widget, x, y);
 			ctl.CurrentLocation = new Point(x, y);
 			InvalidateMeasure();
