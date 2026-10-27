@@ -4,6 +4,9 @@ namespace Eto.GtkSharp.Forms
 	{
 		Gtk.MessageDialog control;
 
+		// PATCH: Allow manually reparenting GTK message boxes
+		public static Action<Gtk.MessageDialog> ConfigureUnparentedDialog { get; set; }
+
 		public string Text { get; set; }
 
 		public string Caption { get; set; }
@@ -37,6 +40,11 @@ namespace Eto.GtkSharp.Forms
 				by.UseStock = true;
 			}
 			control.DefaultResponse = DefaultButton.ToGtk(Buttons);
+
+			// PATCH: Allow manually reparenting GTK message boxes
+			if (parentWindow == null)
+				ConfigureUnparentedDialog?.Invoke(control);
+
 			int ret = control.Run();
 			control.Hide();
 #if GTKCORE
