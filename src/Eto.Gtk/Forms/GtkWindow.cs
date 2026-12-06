@@ -91,6 +91,8 @@ namespace Eto.GtkSharp.Forms
 		bool topmost;
 		bool resizable;
 		Size? clientSize;
+		// PATCH: Fix ClientSize on non-resizable GTK windows
+		Size? pendingClientSize;
 
 		protected GtkWindow()
 		{
@@ -158,6 +160,11 @@ namespace Eto.GtkSharp.Forms
 				resizable = value;
 #if GTK3
 				Control.Resizable = value;
+				// PATCH: Fix ClientSize on non-resizable GTK windows
+				if (value)
+					containerBox.SetSizeRequest(-1, -1);
+				else if (clientSize.HasValue)
+					containerBox.SetSizeRequest(clientSize.Value.Width, clientSize.Value.Height);
 #endif
 				SetMinMax(null);
 			}
@@ -295,6 +302,8 @@ namespace Eto.GtkSharp.Forms
 			{
 				DisableAutoSizeUpdate++;
 				UserPreferredSize = value;
+				// PATCH: Fix ClientSize on non-resizable GTK windows
+				pendingClientSize = null;
 
 				if (Widget.Loaded)
 				{
@@ -313,24 +322,49 @@ namespace Eto.GtkSharp.Forms
 			}
 		}
 
+		// PATCH: Fix ClientSize on non-resizable GTK windows
 		public override Size ClientSize
 		{
 			get
 			{
-				return containerBox.IsRealized ? containerBox.Allocation.Size.ToEto() : containerBox.GetPreferredSize().ToEto();
+				if (pendingClientSize.HasValue)
+					return pendingClientSize.Value;
+				if (containerBox.IsRealized)
+					return containerBox.Allocation.Size.ToEto();
+				if (clientSize.HasValue)
+				{
+					var preferred = containerBox.GetPreferredSize().ToEto();
+					return new Size(
+						clientSize.Value.Width >= 0 ? clientSize.Value.Width : preferred.Width,
+						clientSize.Value.Height >= 0 ? clientSize.Value.Height : preferred.Height);
+				}
+				return containerBox.GetPreferredSize().ToEto();
 			}
 			set
 			{
 				DisableAutoSizeUpdate++;
+				clientSize = value;
 				if (Control.IsRealized)
 				{
-					var diff = vbox.Allocation.Size.ToEto() - containerBox.Allocation.Size.ToEto();
-					Control.Resize(value.Width + diff.Width, value.Height + diff.Height);
-					SetMinMax(value + diff);
+					var current = containerBox.Allocation.Size.ToEto();
+					var target = new Size(
+						value.Width >= 0 ? value.Width : current.Width,
+						value.Height >= 0 ? value.Height : current.Height);
+					var diff = vbox.Allocation.Size.ToEto() - current;
+					pendingClientSize = target;
+#if GTK3
+					if (!resizable)
+						containerBox.SetSizeRequest(value.Width, value.Height);
+#endif
+					Control.Resize(target.Width + diff.Width, target.Height + diff.Height);
+					SetMinMax(target + diff);
 				}
 				else
 				{
-					clientSize = value;
+#if GTK3
+					if (!resizable)
+						containerBox.SetSizeRequest(value.Width, value.Height);
+#endif
 					Control.SetDefaultSize(value.Width, value.Height);
 					SetMinMax(value);
 				}
@@ -521,6 +555,8 @@ namespace Eto.GtkSharp.Forms
 				var handler = Handler;
 				if (handler == null)
 					return;
+				// PATCH: Fix ClientSize on non-resizable GTK windows
+				handler.pendingClientSize = null;
 				var newSize = handler.Control.Allocation.Size.ToEto();
 				if (handler.Control.IsRealized && oldSize != newSize)
 				{
