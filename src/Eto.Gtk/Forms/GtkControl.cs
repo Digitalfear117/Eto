@@ -11,6 +11,9 @@ namespace Eto.GtkSharp.Forms
 
 		Gtk.Widget ContainerControl { get; }
 
+		// PATCH: Fix Control.Location on GTK
+		Gtk.Widget ContainerContentControl { get; }
+
 		Color? SelectedBackgroundColor { get; }
 
 		void SetBackgroundColor();
@@ -1230,14 +1233,27 @@ namespace Eto.GtkSharp.Forms
 			return point;
 		}
 
+		// PATCH: Fix Control.Location on GTK
 		public Point Location
 		{
 			get
 			{
-				var pt = Control.Allocation.Location.ToEto();
-				if (pt.X == -1 && pt.Y == -1)
+				if (Widget.Parent is PixelLayout)
+					return CurrentLocation;
+
+				var alloc = ContainerControl.Allocation;
+				if (alloc.X == -1 && alloc.Y == -1)
 					return Point.Empty;
-				return pt;
+
+				var parent = Widget.VisualParent?.GetGtkControlHandler();
+				if (parent != null)
+				{
+					if (ContainerControl.TranslateCoordinates(parent.ContainerContentControl, 0, 0, out var x, out var y))
+						return new Point(x, y);
+					return Point.Empty;
+				}
+
+				return alloc.Location.ToEto();
 			}
 		}
 

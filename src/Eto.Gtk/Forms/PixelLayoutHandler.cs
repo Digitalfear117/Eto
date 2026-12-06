@@ -73,11 +73,14 @@ namespace Eto.GtkSharp.Forms
 
 		public void Remove(Control child)
 		{
+			// PATCH: Fix Control.Location on GTK
+			var ctl = child.GetGtkControlHandler();
 #if GTK3
-			Control.Remove(child.GetContainerWidget().Parent);
+			Control.Remove(ctl.ContainerControl.Parent);
 #else
-			Control.Remove(child.GetContainerWidget());
+			Control.Remove(ctl.ContainerControl);
 #endif
+			ctl.CurrentLocation = Point.Empty;
 			InvalidateMeasure();
 		}
 
