@@ -1,4 +1,6 @@
+#if !NET20
 using Microsoft.WindowsAPICodePack.Taskbar;
+#endif
 namespace Eto.WinForms.Forms
 {
 	public class ApplicationHandler : WidgetHandler<object, Application, Application.ICallback>, Application.IHandler
@@ -28,6 +30,15 @@ namespace Eto.WinForms.Forms
 				}
 			}
 		}
+
+#if NET20
+		/// <summary>
+		/// WinForms has no dark mode here, so this only picks control styles that can be recoloured
+		/// </summary>
+		public static bool IsDarkModeEnabled { get; set; }
+#else
+		public static bool IsDarkModeEnabled => swf.Application.IsDarkModeEnabled;
+#endif
 
 		public ApplicationHandler()
 		{
@@ -72,6 +83,7 @@ namespace Eto.WinForms.Forms
 			set
 			{
 				badgeLabel = value;
+#if !NET20
 				if (TaskbarManager.IsPlatformSupported)
 				{
 					if (!string.IsNullOrEmpty(badgeLabel))
@@ -88,6 +100,7 @@ namespace Eto.WinForms.Forms
 					else
 						TaskbarManager.Instance.SetOverlayIcon(null, null);
 				}
+#endif
 			}
 		}
 		

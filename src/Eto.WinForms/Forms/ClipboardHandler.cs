@@ -42,7 +42,7 @@ namespace Eto.WinForms.Forms
 			{
 				this.handler = handler;
 				CreateHandle(new swf.CreateParams());
-				registered = Win32.AddClipboardFormatListener(Handle);
+				registered = Win32.ClipboardListenerSupported && Win32.AddClipboardFormatListener(Handle);
 			}
 
 			protected override void WndProc(ref swf.Message m)

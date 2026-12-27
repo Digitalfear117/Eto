@@ -212,7 +212,7 @@ public class Clipboard : Widget, IDataObject
 		var baseType = value.GetType();
 		baseType = Nullable.GetUnderlyingType(baseType) ?? baseType;
 
-		if (baseType.IsSerializable || baseType.GetCustomAttribute<DataContractAttribute>() != null)
+		if (ObjectData.CanSerialize(baseType))
 		{
 			var data = ObjectData.Serialize(value, baseType);
 			if (data != null)

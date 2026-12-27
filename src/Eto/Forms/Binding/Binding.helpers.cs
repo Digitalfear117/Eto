@@ -35,7 +35,11 @@ partial class Binding
 	/// <param name="propertyExpression">Expression to the property of the model object.</param>
 	/// <typeparam name="T">The model type.</typeparam>
 	/// <typeparam name="TValue">The property value type.</typeparam>
+#if NET20
+	public static DirectBinding<TValue> Property<T, TValue>(T model, Func<T, TValue> propertyExpression)
+#else
 	public static DirectBinding<TValue> Property<T, TValue>(T model, Expression<Func<T, TValue>> propertyExpression)
+#endif
 	{
 		return new ObjectBinding<T, TValue>(model, Property(propertyExpression));
 	}
@@ -65,8 +69,16 @@ partial class Binding
 	/// <param name="propertyExpression">Expression of the property to bind to.</param>
 	/// <typeparam name="T">The type of the model.</typeparam>
 	/// <typeparam name="TValue">The property value type.</typeparam>
+#if NET20
+	public static IndirectBinding<TValue> Property<T, TValue>(Func<T, TValue> propertyExpression)
+#else
 	public static IndirectBinding<TValue> Property<T, TValue>(Expression<Func<T, TValue>> propertyExpression)
+#endif
 	{
+#if NET20
+		var path = LambdaReader.GetPropertyPath(propertyExpression);
+		return path != null ? Property<TValue>(path) : Delegate(propertyExpression);
+#else
 		var memberInfo = propertyExpression.GetMemberInfo();
 		if (memberInfo == null)
 		{
@@ -106,6 +118,7 @@ partial class Binding
 			return Delegate(propertyExpression.Compile());
 
 		return new PropertyBinding<TValue>(memberInfo.Member.Name);
+#endif
 	}
 
 	/// <summary>
@@ -213,12 +226,20 @@ partial class Binding
 	/// <param name="eh">Event handler delegate to trigger when the specified property changes</param>
 	/// <seealso cref="RemovePropertyEvent(object,EventHandler{EventArgs})"/>
 	/// <seealso cref="RemovePropertyEvent{T,TProperty}(T,Expression{Func{T, TProperty}},EventHandler{EventArgs})"/>
+#if NET20
+	public static void AddPropertyEvent<T, TProperty>(T obj, Func<T, TProperty> propertyExpression, EventHandler<EventArgs> eh)
+#else
 	public static void AddPropertyEvent<T, TProperty>(T obj, Expression<Func<T, TProperty>> propertyExpression, EventHandler<EventArgs> eh)
+#endif
 	{
-		var propertyInfo = propertyExpression.GetMemberInfo();
-		if (propertyInfo != null)
+#if NET20
+		var name = LambdaReader.GetPropertyPath(propertyExpression);
+#else
+		var name = propertyExpression.GetMemberInfo()?.Member.Name;
+#endif
+		if (name != null)
 		{
-			AddPropertyEvent(obj, propertyInfo.Member.Name, eh);
+			AddPropertyEvent(obj, name, eh);
 		}
 	}
 
@@ -265,12 +286,20 @@ partial class Binding
 	/// <param name="propertyExpression">Expression for the property to remove the event handler for</param>
 	/// <param name="eh">Event handler delegate to remove</param>
 	/// <seealso cref="AddPropertyEvent{T,TProperty}(T,Expression{Func{T, TProperty}},EventHandler{EventArgs})"/>
+#if NET20
+	public static void RemovePropertyEvent<T, TProperty>(T obj, Func<T, TProperty> propertyExpression, EventHandler<EventArgs> eh)
+#else
 	public static void RemovePropertyEvent<T, TProperty>(T obj, Expression<Func<T, TProperty>> propertyExpression, EventHandler<EventArgs> eh)
+#endif
 	{
-		var propertyInfo = propertyExpression.GetMemberInfo();
-		if (propertyInfo != null)
+#if NET20
+		var name = LambdaReader.GetPropertyPath(propertyExpression);
+#else
+		var name = propertyExpression.GetMemberInfo()?.Member.Name;
+#endif
+		if (name != null)
 		{
-			RemovePropertyEvent(obj, propertyInfo.Member.Name, eh);
+			RemovePropertyEvent(obj, name, eh);
 		}
 	}
 	
@@ -365,7 +394,11 @@ partial class Binding
 	/// <param name="dataContext">Data context object to get the ICommand via the commandBinding.</param>
 	/// <param name="commandExpression">Property expression to get the ICommand from the data context</param>
 	/// <param name="parameter">Parameter to pass to the command when executing or checking if it can execute.</param>
+#if NET20
+	public static void ExecuteCommand<T>(object dataContext, Func<T, ICommand> commandExpression, object parameter = null)
+#else
 	public static void ExecuteCommand<T>(object dataContext, Expression<Func<T, ICommand>> commandExpression, object parameter = null)
+#endif
 	{
 		ExecuteCommand(dataContext, Binding.Property(commandExpression), parameter);
 	}

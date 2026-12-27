@@ -18,9 +18,17 @@ static class EventLookup
 		}
 	}
 
+#if NET20
+	public static void Register<T>(Action<T> expression, string identifier)
+#else
 	public static void Register<T>(Expression<Action<T>> expression, string identifier)
+#endif
 	{
+#if NET20
+		var method = LambdaReader.GetMethod(expression);
+#else
 		var method = ((MethodCallExpression)expression.Body).Method;
+#endif
 		var declarations = GetDeclarations(typeof(T));
 		declarations.Add(new EventDeclaration(method, identifier));
 	}

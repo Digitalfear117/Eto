@@ -250,7 +250,11 @@ public abstract class IndirectBinding<T> : Binding, IIndirectBinding<T>
 	/// <returns>The binding to the child property accessed through the current binding.</returns>
 	/// <param name="property">Property to bind to.</param>
 	/// <typeparam name="TNewValue">The type of the child property value.</typeparam>
+#if NET20
+	public IndirectBinding<TNewValue> Child<TNewValue>(Func<T, TNewValue> property)
+#else
 	public IndirectBinding<TNewValue> Child<TNewValue>(Expression<Func<T, TNewValue>> property)
+#endif
 	{
 		return Child(Property(property));
 	}

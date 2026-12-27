@@ -9,7 +9,7 @@ namespace Eto.WinForms.Forms.Controls
 			public EtoRadioButton()
 			{
 				// PATCH: Port WinForms dark mode changes
-				if (swf.Application.IsDarkModeEnabled)
+				if (ApplicationHandler.IsDarkModeEnabled)
 					FlatStyle = swf.FlatStyle.Standard;
 			}
 		}

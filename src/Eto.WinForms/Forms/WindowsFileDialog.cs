@@ -25,7 +25,7 @@ namespace Eto.WinForms.Forms
 		public Uri Directory
 		{
 			get { return new Uri(Control.InitialDirectory); }
-			set { Control.InitialDirectory = value.AbsoluteUri; }
+			set { Control.InitialDirectory = value.IsFile ? value.LocalPath : value.AbsoluteUri; }
 		}
 
 		public void InsertFilter(int index, FileFilter filter)
@@ -46,11 +46,10 @@ namespace Eto.WinForms.Forms
 							   select string.Format("{0}|{1}",
 								   f.Name.Replace("|", " "),
 								   string.Join(";",
-									   from ex in f.Extensions
-									   select "*" + ex.Replace(";", " ")
+									   f.Extensions.Select(ex => "*" + ex.Replace(";", " ")).ToArray()
 								   )
 							   );
-			Control.Filter = string.Join("|", filterValues);
+			Control.Filter = string.Join("|", filterValues.ToArray());
 		}
 
 		public FileFilter CurrentFilter

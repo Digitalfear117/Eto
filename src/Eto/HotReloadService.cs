@@ -1,3 +1,4 @@
+#if !NET20
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -346,3 +347,4 @@ public static class HotReloadService
 		Application.Instance?.Invoke(() => Update?.Invoke(updatedTypes));
 	}
 }
+#endif

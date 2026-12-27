@@ -22,7 +22,7 @@ namespace Eto.Wpf.Forms
 			// Process messages retrieved from the message queue
 			if (nCode >= 0)
 			{
-				var msg = Marshal.PtrToStructure<Win32.MSG>(lParam);
+				var msg = (Win32.MSG)Marshal.PtrToStructure(lParam, typeof(Win32.MSG));
 
 				if (msg.message == (uint)Win32.WM.KEYDOWN || msg.message == (uint)Win32.WM.KEYUP ||
 					msg.message == (uint)Win32.WM.SYSKEYDOWN || msg.message == (uint)Win32.WM.SYSKEYUP)

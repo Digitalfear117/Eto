@@ -244,7 +244,15 @@ public class GridView<T> : GridView, ISelectableControl<T>
 	/// as an <see cref="System.Collections.ObjectModel.ObservableCollection{T}"/>, then changes to the collection will be reflected in the grid.
 	/// </remarks>
 	/// <value>The data store for the grid.</value>
+#if NET20
+	public new IEnumerable<T> DataStore
+	{
+		get { return base.DataStore is ObjectCollection<T> collection ? collection.Source : (IEnumerable<T>)base.DataStore; }
+		set { base.DataStore = value.AsObjects(); }
+	}
+#else
 	public new IEnumerable<T> DataStore { get { return (IEnumerable<T>)base.DataStore; } set { base.DataStore = value; } }
+#endif
 
 	/// <summary>
 	/// Gets an enumeration of the currently selected items

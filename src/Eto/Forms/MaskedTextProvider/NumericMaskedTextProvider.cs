@@ -205,7 +205,7 @@ public class NumericMaskedTextProvider<T> : NumericMaskedTextProvider, IMaskedTe
 
 	void SetBuilderText(string text)
 	{
-		Builder.Clear();
+		Builder.Length = 0;
 		if (text != null)
 			Builder.Append(text);
 	}

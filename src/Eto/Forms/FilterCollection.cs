@@ -21,7 +21,11 @@ public interface ISelectionPreserver : IDisposable
 /// Interface for an object that can select multiple items and rows.
 /// </summary>
 /// <seealso cref="SelectableFilterCollection{T}"/>
+#if NET20
+public interface ISelectable<T>
+#else
 public interface ISelectable<out T>
+#endif
 {
 	/// <summary>
 	/// Gets the selected items.
@@ -61,7 +65,11 @@ public interface ISelectable<out T>
 /// <summary>
 /// Interface for a control that can preserve its selection.
 /// </summary>
+#if NET20
+public interface ISelectableControl<T> : ISelectable<T>
+#else
 public interface ISelectableControl<out T> : ISelectable<T>
+#endif
 {
 	/// <summary>
 	/// Gets a new instance of a selection preserver.

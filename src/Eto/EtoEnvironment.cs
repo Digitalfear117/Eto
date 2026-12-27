@@ -91,7 +91,7 @@ public static class EtoEnvironment
 #if NETSTANDARD
 			return IntPtr.Size == 8; // test based on size of IntPtr, which is 4 bytes in 32 bit, 8 in 64 bit.
 #else
-				return Environment.Is64BitProcess;
+				return Compat.Is64BitProcess;
 #endif
 		}
 	}

@@ -88,7 +88,7 @@ public class DocumentControl : Container
 	/// Gets an enumeration of controls that are directly contained by this container
 	/// </summary>
 	/// <value>The contained controls.</value>
-	public override IEnumerable<Control> Controls => pages ?? Enumerable.Empty<Control>();
+	public override IEnumerable<Control> Controls => pages != null ? pages.Cast<Control>() : Enumerable.Empty<Control>();
 
 	static readonly object PageClosedEvent = new object();
 	static readonly object PageClosingEvent = new object();

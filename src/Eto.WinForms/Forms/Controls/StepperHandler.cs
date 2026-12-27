@@ -31,9 +31,10 @@
 			Control.InterceptArrowKeys = true;
 			Control.Padding = new swf.Padding(0);
 			Control.ReadOnly = true;
-			var upDownEdit = Control.GetType().GetField("upDownEdit", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(Control) as swf.Control;
+			var upDownEdit = TextStepperHandler.EtoUpDown.GetField("upDownEdit", BindingFlags.Instance)?.GetValue(Control) as swf.Control;
 			//var upDownButtons = Control.GetType().GetField("upDownButtons", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(Control) as swf.Control;
-			upDownEdit.Visible = false;
+			if (upDownEdit != null)
+				upDownEdit.Visible = false;
 		}
 
 		public StepperValidDirections ValidDirection

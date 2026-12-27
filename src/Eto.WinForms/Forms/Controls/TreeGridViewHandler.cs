@@ -168,7 +168,8 @@ namespace Eto.WinForms.Forms.Controls
 		{
 			if (openRenderer == null || closedRenderer == null)
 			{
-				if (ClassicStyle)
+				// Windows XP themes don't have the Explorer style
+				if (ClassicStyle || !swf.VisualStyles.VisualStyleRenderer.IsElementDefined(swf.VisualStyles.VisualStyleElement.CreateElement("Explorer::TreeView", 2, 2)))
 				{
 					openRenderer = new swf.VisualStyles.VisualStyleRenderer(swf.VisualStyles.VisualStyleElement.TreeView.Glyph.Opened);
 					closedRenderer = new swf.VisualStyles.VisualStyleRenderer(swf.VisualStyles.VisualStyleElement.TreeView.Glyph.Closed);
@@ -280,13 +281,11 @@ namespace Eto.WinForms.Forms.Controls
 					if (swf.Application.RenderWithVisualStyles)
 					{
 						EnsureGlyphRenderers();
-						var size = LogicalToDeviceUnits(16);
-						if (controller.IsExpanded(rowIndex))
-							openRenderer.DrawBackground(graphics, new sd.Rectangle(treeRect.X, treeRect.Y + (treeRect.Height / 2) - size / 2, size, size));
-						else
-						{
-							closedRenderer.DrawBackground(graphics, new sd.Rectangle(treeRect.X, treeRect.Y + (treeRect.Height / 2) - size / 2, size, size));
-						}
+						var renderer = controller.IsExpanded(rowIndex) ? openRenderer : closedRenderer;
+						var size = new sd.Size(treeRect.Width, treeRect.Width);
+						if (renderer.Class != "Explorer::TreeView" && !ClassicStyle)
+							size = renderer.GetPartSize(graphics, swf.VisualStyles.ThemeSizeType.True);
+						renderer.DrawBackground(graphics, new sd.Rectangle(treeRect.X + (treeRect.Width - size.Width) / 2, treeRect.Y + (treeRect.Height - size.Height) / 2, size.Width, size.Height));
 					}
 					else
 					{

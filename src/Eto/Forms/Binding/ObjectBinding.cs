@@ -377,7 +377,11 @@ public class ObjectBinding<T, TValue> : DirectBinding<TValue>
 	/// <param name="propertyExpression">Expression for a property of the <paramref name="objectValue"/>, or a non-property expression with no change event binding.</param>
 	/// <param name="mode">Direction of the binding</param>
 	/// <returns>The binding between the data context and this binding</returns>
+#if NET20
+	public DualBinding<TValue> Bind<TObject>(TObject objectValue, Func<TObject, TValue> propertyExpression, DualBindingMode mode = DualBindingMode.TwoWay)
+#else
 	public DualBinding<TValue> Bind<TObject>(TObject objectValue, Expression<Func<TObject, TValue>> propertyExpression, DualBindingMode mode = DualBindingMode.TwoWay)
+#endif
 	{
 		return Bind(objectValue, Property(propertyExpression), mode);
 	}

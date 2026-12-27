@@ -385,7 +385,7 @@ public static class KeysExtensions
 			var trimmedPart = part.Trim();
 			if (reverseKeymap.TryGetValue(trimmedPart, out var mappedKey))
 				keys |= mappedKey;
-			else if (Enum.TryParse<Keys>(trimmedPart, true, out var key))
+			else if (Compat.TryParseEnum<Keys>(trimmedPart, true, out var key))
 				keys |= key;
 			else keys |= trimmedPart.ToLowerInvariant() switch
 			{

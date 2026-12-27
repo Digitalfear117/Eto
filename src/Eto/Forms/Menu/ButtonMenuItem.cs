@@ -81,7 +81,7 @@ public class ButtonMenuItem : MenuItem, ISubmenu, IBindableWidgetContainer
 	}
 
 	[Obsolete]
-	IEnumerable<BindableWidget> IBindableWidgetContainer.Children => Items;
+	IEnumerable<BindableWidget> IBindableWidgetContainer.Children => Items.Cast<BindableWidget>();
 
 	/// <summary>
 	/// Called when the menu is assigned to a control/window

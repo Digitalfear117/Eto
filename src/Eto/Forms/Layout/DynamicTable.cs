@@ -64,7 +64,7 @@ public class DynamicRow : Collection<DynamicItem>
 	/// <param name="controls">Controls to add</param>
 	public void Add(params Control[] controls)
 	{
-		Add(controls.AsEnumerable());
+		Add((IEnumerable<Control>)controls);
 	}
 
 	/// <summary>

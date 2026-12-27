@@ -59,7 +59,7 @@ namespace Eto.WinForms.Forms.Controls
 
 		void ConfigureGestures()
 		{
-			if (_configured || !_control.IsHandleCreated)
+			if (_configured || !_control.IsHandleCreated || !Win32.GesturesSupported)
 				return;
 			var configs = new[]
 			{

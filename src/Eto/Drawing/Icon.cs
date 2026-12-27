@@ -203,7 +203,7 @@ public class Icon : Image
 		IconFrame selected = null;
 		float scaleDiff = 0;
 		float lastScale = 0;
-		foreach (var frame in Frames.OrderBy(r => r.Scale).ThenByDescending(r => r.Size.Width * r.Size.Height))
+		foreach (var frame in Frames.OrderByDescending(r => r.Size.Width * r.Size.Height).OrderBy(r => r.Scale))
 		{
 			var ps = Size.Ceiling((SizeF)Size * scale);
 			var pixelSizeNeeded = ps.Width * ps.Height;

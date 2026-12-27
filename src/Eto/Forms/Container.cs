@@ -121,7 +121,7 @@ public abstract class Container : Control, IBindableWidgetContainer
 	/// <value>The default style provider for this container.</value>
 	public DefaultStyleProvider Styles => Properties.Create<DefaultStyleProvider>(DefaultStyleProvider_Key);
 
-	IEnumerable<BindableWidget> IBindableWidgetContainer.Children => LogicalControls;
+	IEnumerable<BindableWidget> IBindableWidgetContainer.Children => LogicalControls.Cast<BindableWidget>();
 
 	/// <inheritdoc />
 	protected override void ApplyStyles(object widget, string style)

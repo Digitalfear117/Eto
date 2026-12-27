@@ -184,7 +184,7 @@ public class DateTimeMaskedTextProvider : IMaskedTextProvider<DateTime?>
 		get
 		{
 			var text = inner.Text;
-			if (string.IsNullOrWhiteSpace(text) || inner.IsEmpty)
+			if (Compat.IsNullOrWhiteSpace(text) || inner.IsEmpty)
 				return value = null;
 			if (TryParse(text, out var parsed))
 				return value = Clamp(parsed);

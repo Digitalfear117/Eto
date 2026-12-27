@@ -1,4 +1,8 @@
+#if NET20
+using BrushKey = Eto.Net20.Tuple<System.Int32>;
+#else
 using BrushKey = System.Tuple<System.Int32>;
+#endif
 
 namespace Eto.Drawing;
 

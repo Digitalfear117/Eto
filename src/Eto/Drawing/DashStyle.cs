@@ -204,7 +204,7 @@ public sealed class DashStyle : IEquatable<DashStyle>
 			return "dashdotdot";
 		if (object.ReferenceEquals(this, DashStyles.Solid))
 			return "solid";
-		return string.Format(CultureInfo.InvariantCulture, "{0},{1}", Offset, string.Join(",", Dashes.Select(r => r.ToString(CultureInfo.InvariantCulture))));
+		return string.Format(CultureInfo.InvariantCulture, "{0},{1}", Offset, string.Join(",", Dashes.Select(r => r.ToString(CultureInfo.InvariantCulture)).ToArray()));
 	}
 
 	/// <summary>

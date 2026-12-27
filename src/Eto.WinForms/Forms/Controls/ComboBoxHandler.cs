@@ -12,7 +12,7 @@ namespace Eto.WinForms.Forms.Controls
 			Control.TextChanged += ControlOnTextChanged;
 
 			// PATCH: Port WinForms dark mode changes
-			if (swf.Application.IsDarkModeEnabled)
+			if (ApplicationHandler.IsDarkModeEnabled)
 			{
 				Control.FlatStyle = swf.FlatStyle.System;
 

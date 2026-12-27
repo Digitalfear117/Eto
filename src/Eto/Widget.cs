@@ -205,7 +205,11 @@ public abstract class Widget : IHandlerSource, IDisposable, ICallbackSource
 	/// <param name="method">Expression to call the method that raises your event</param>
 	/// <param name="identifier">Identifier of the event</param>
 	/// <typeparam name="T">Your object type</typeparam>
+#if NET20
+	protected static void RegisterEvent<T>(Action<T> method, string identifier)
+#else
 	protected static void RegisterEvent<T>(Expression<Action<T>> method, string identifier)
+#endif
 	{
 		EventLookup.Register(method, identifier);
 	}
@@ -471,19 +475,19 @@ public abstract class Widget : IHandlerSource, IDisposable, ICallbackSource
 		IsVisualControlHasValue = 0x08
 	}
 
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	[MethodImpl((MethodImplOptions)256)]
 	internal bool GetState(StateFlag flag) => (_state & flag) != 0;
 
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	[MethodImpl((MethodImplOptions)256)]
 	internal void SetState(StateFlag flag, bool value) => _state = value ? _state | flag : _state & ~flag;
 
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	[MethodImpl((MethodImplOptions)256)]
 	internal bool? GetState(StateFlag flag, StateFlag hasValueFlag)
 	{
 		return GetState(hasValueFlag) ? GetState(flag) : (bool?)null;
 	}
 
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	[MethodImpl((MethodImplOptions)256)]
 	internal void SetState(StateFlag flag, StateFlag hasValueFlag, bool? value)
 	{
 		SetState(hasValueFlag, value.HasValue);

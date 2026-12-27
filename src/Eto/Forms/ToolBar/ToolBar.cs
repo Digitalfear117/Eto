@@ -105,7 +105,7 @@ public class ToolBar : Tool, IBindableWidgetContainer
 		set { Handler.TextAlign = value; }
 	}
 
-	IEnumerable<BindableWidget> IBindableWidgetContainer.Children => Items;
+	IEnumerable<BindableWidget> IBindableWidgetContainer.Children => Items.Cast<BindableWidget>();
 
 	/// <summary>
 	/// Called when the tool item is loaded to be shown on the form.

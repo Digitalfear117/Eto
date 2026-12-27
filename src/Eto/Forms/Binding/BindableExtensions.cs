@@ -126,7 +126,11 @@ public static class BindableExtensions
 	/// <typeparam name="TWidget">The type of control.</typeparam>
 	/// <typeparam name="TSource">The type of the source object.</typeparam>
 	/// <typeparam name="TValue">The type of the property.</typeparam>
+#if NET20
+	public static DualBinding<TValue> Bind<TWidget, TSource, TValue>(this TWidget control, Func<TWidget, TValue> controlProperty, TSource source, Func<TSource, TValue> sourceProperty, DualBindingMode mode = DualBindingMode.TwoWay)
+#else
 	public static DualBinding<TValue> Bind<TWidget, TSource, TValue>(this TWidget control, Expression<Func<TWidget, TValue>> controlProperty, TSource source, Expression<Func<TSource, TValue>> sourceProperty, DualBindingMode mode = DualBindingMode.TwoWay)
+#endif
 		where TWidget : IBindable
 	{
 		return control.Bind(Binding.Property(controlProperty), source, Binding.Property(sourceProperty), mode);
@@ -143,7 +147,11 @@ public static class BindableExtensions
 	/// <typeparam name="TWidget">The type of the control.</typeparam>
 	/// <typeparam name="TSource">The type of the source object.</typeparam>
 	/// <typeparam name="TValue">The type of the property.</typeparam>
+#if NET20
+	public static DualBinding<TValue> Bind<TWidget, TSource, TValue>(this TWidget control, Func<TWidget, TValue> controlProperty, TSource source, IndirectBinding<TValue> sourceBinding, DualBindingMode mode = DualBindingMode.TwoWay)
+#else
 	public static DualBinding<TValue> Bind<TWidget, TSource, TValue>(this TWidget control, Expression<Func<TWidget, TValue>> controlProperty, TSource source, IndirectBinding<TValue> sourceBinding, DualBindingMode mode = DualBindingMode.TwoWay)
+#endif
 		where TWidget : IBindable
 	{
 		return control.Bind(Binding.Property(controlProperty), source, sourceBinding, mode);
@@ -158,7 +166,11 @@ public static class BindableExtensions
 	/// <param name="mode">Mode of the binding.</param>
 	/// <typeparam name="TWidget">The type of the control.</typeparam>
 	/// <typeparam name="TValue">The type of the property.</typeparam>
+#if NET20
+	public static DualBinding<TValue> Bind<TWidget, TValue>(this TWidget control, Func<TWidget, TValue> controlProperty, DirectBinding<TValue> sourceBinding, DualBindingMode mode = DualBindingMode.TwoWay)
+#else
 	public static DualBinding<TValue> Bind<TWidget, TValue>(this TWidget control, Expression<Func<TWidget, TValue>> controlProperty, DirectBinding<TValue> sourceBinding, DualBindingMode mode = DualBindingMode.TwoWay)
+#endif
 		where TWidget : IBindable
 	{
 		return control.Bind(Binding.Property(controlProperty), sourceBinding, mode);
@@ -176,7 +188,11 @@ public static class BindableExtensions
 	/// <typeparam name="TWidget">The type of control.</typeparam>
 	/// <typeparam name="TContext">The type of the data context object.</typeparam>
 	/// <typeparam name="TValue">The type of the property.</typeparam>
+#if NET20
+	public static DualBinding<TValue> BindDataContext<TWidget, TContext, TValue>(this TWidget control, Func<TWidget, TValue> controlProperty, Func<TContext, TValue> sourceProperty, DualBindingMode mode = DualBindingMode.TwoWay, TValue defaultControlValue = default(TValue), TValue defaultContextValue = default(TValue))
+#else
 	public static DualBinding<TValue> BindDataContext<TWidget, TContext, TValue>(this TWidget control, Expression<Func<TWidget, TValue>> controlProperty, Expression<Func<TContext, TValue>> sourceProperty, DualBindingMode mode = DualBindingMode.TwoWay, TValue defaultControlValue = default(TValue), TValue defaultContextValue = default(TValue))
+#endif
 		where TWidget : IBindable
 	{
 		IndirectBinding<TValue> controlBinding = Binding.Property(controlProperty);
@@ -197,7 +213,11 @@ public static class BindableExtensions
 	/// <param name="defaultContextValue">Default context value, if the context value is null.</param>
 	/// <typeparam name="TWidget">The type of control.</typeparam>
 	/// <typeparam name="TValue">The type of the property.</typeparam>
+#if NET20
+	public static DualBinding<TValue> BindDataContext<TWidget, TValue>(this TWidget control, Func<TWidget, TValue> controlProperty, IndirectBinding<TValue> sourceBinding, DualBindingMode mode = DualBindingMode.TwoWay, TValue defaultControlValue = default(TValue), TValue defaultContextValue = default(TValue))
+#else
 	public static DualBinding<TValue> BindDataContext<TWidget, TValue>(this TWidget control, Expression<Func<TWidget, TValue>> controlProperty, IndirectBinding<TValue> sourceBinding, DualBindingMode mode = DualBindingMode.TwoWay, TValue defaultControlValue = default(TValue), TValue defaultContextValue = default(TValue))
+#endif
 		where TWidget : IBindable
 	{
 		return control.BindDataContext<TValue>(

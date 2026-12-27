@@ -143,7 +143,7 @@ namespace Eto.WinForms.Drawing
 					var gdinames = typefaceInfo.VariationSubFamilyNames.Select(r => GetGdiCompatibleName(typefaceInfo, r)).ToList();
 					foreach (var name in gdinames)
 					{
-						AddTypeface(typefaceInfo, name.familyName, name.typefaceName);
+						AddTypeface(typefaceInfo, name.Key, name.Value);
 					}
 				}
 				else
@@ -158,7 +158,7 @@ namespace Eto.WinForms.Drawing
 			return family;
 		}
 
-		private static (string familyName, string typefaceName) GetGdiCompatibleName(OpenTypeFontInfo typefaceInfo, string variationName)
+		private static KeyValuePair<string, string> GetGdiCompatibleName(OpenTypeFontInfo typefaceInfo, string variationName)
 		{
 			var sdfamilyName = typefaceInfo.TypographicFamilyName ?? typefaceInfo.FamilyName;
 
@@ -166,13 +166,13 @@ namespace Eto.WinForms.Drawing
 			var subfamilies = variationName.Split(' ')
 				.OrderBy(VariationSorter).ToList();
 
-			var subfamilyName = string.Join(" ", subfamilies.Where(r => Array.IndexOf(defaultVariationNames, r) == -1));
-			var typefaceName = string.Join(" ", subfamilies);
+			var subfamilyName = string.Join(" ", subfamilies.Where(r => Array.IndexOf(defaultVariationNames, r) == -1).ToArray());
+			var typefaceName = string.Join(" ", subfamilies.ToArray());
 
 			if (!string.IsNullOrEmpty(subfamilyName))
 				sdfamilyName += " " + subfamilyName;
 
-			return (sdfamilyName, typefaceName);
+			return new KeyValuePair<string, string>(sdfamilyName, typefaceName);
 		}
 
 		private static int VariationSorter(string arg)

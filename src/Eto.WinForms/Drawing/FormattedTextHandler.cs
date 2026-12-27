@@ -165,7 +165,7 @@ namespace Eto.WinForms.Drawing
 						break;
 					if (!justify)
 					{
-						var lastLine = string.Join(" ", words.Skip(currentWord).Take(wordsToDraw));
+						var lastLine = string.Join(" ", words.Skip(currentWord).Take(wordsToDraw).ToArray());
 						graphics.Control.DrawString(lastLine, font, brush, x, y, format);
 						y += lineHeight;
 						break;

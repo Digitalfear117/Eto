@@ -22,7 +22,7 @@ public class TabControl : Container
 	/// <value>The contained controls.</value>
 	public override IEnumerable<Control> Controls
 	{
-		get { return pages ?? Enumerable.Empty<Control>(); }
+		get { return pages != null ? pages.Cast<Control>() : Enumerable.Empty<Control>(); }
 	}
 
 	static readonly object SelectedIndexChangedEvent = new object();

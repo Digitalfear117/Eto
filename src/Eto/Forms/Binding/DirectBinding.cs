@@ -167,7 +167,11 @@ public abstract class DirectBinding<T> : Binding
 	/// <returns>The binding to the child property accessed through the current binding.</returns>
 	/// <param name="property">Property to bind to.</param>
 	/// <typeparam name="TValue">The type of the child property value.</typeparam>
+#if NET20
+	public DirectBinding<TValue> Child<TValue>(Func<T, TValue> property)
+#else
 	public DirectBinding<TValue> Child<TValue>(Expression<Func<T, TValue>> property)
+#endif
 	{
 		return Child(Property(property));
 	}

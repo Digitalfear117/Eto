@@ -45,20 +45,20 @@ namespace Eto.WinForms.Drawing
 					return _postScriptName;
 				// Try to read PostScript name from the font file via OpenTypeFontInfo
 				_postScriptName = GetPostScriptNameFromOpenType();
-				if (!string.IsNullOrWhiteSpace(_postScriptName))
+				if (!Compat.IsNullOrWhiteSpace(_postScriptName))
 					return _postScriptName;
 
 				// Fallback: build a PostScript-like name from family/face
 				var family = SDFontFamily.GetName(0);
 				var face = Name;
 
-				if (string.IsNullOrWhiteSpace(family))
+				if (Compat.IsNullOrWhiteSpace(family))
 					return null;
 
 				family = family.Replace(" ", string.Empty);
 				face = face?.Replace(" ", string.Empty);
 
-				if (string.IsNullOrWhiteSpace(face) || string.Equals(face, "Regular", StringComparison.OrdinalIgnoreCase))
+				if (Compat.IsNullOrWhiteSpace(face) || string.Equals(face, "Regular", StringComparison.OrdinalIgnoreCase))
 					return family;
 
 				return $"{family}-{face}";
@@ -81,7 +81,7 @@ namespace Eto.WinForms.Drawing
 					return null;
 
 				var familyName = SDFontFamily?.GetName(0) ?? SDFontFamily?.Name;
-				if (!string.IsNullOrWhiteSpace(familyName))
+				if (!Compat.IsNullOrWhiteSpace(familyName))
 				{
 					var familyMatches = infos.Where(i =>
 						string.Equals(i.TypographicFamilyName ?? i.FamilyName, familyName, StringComparison.OrdinalIgnoreCase)
@@ -108,7 +108,7 @@ namespace Eto.WinForms.Drawing
 		static bool MatchesFontStyle(OpenTypeFontInfo info, sd.FontStyle style)
 		{
 			var subFamily = info?.TypographicSubFamilyName ?? info?.SubFamilyName;
-			if (string.IsNullOrWhiteSpace(subFamily))
+			if (Compat.IsNullOrWhiteSpace(subFamily))
 				return false;
 
 			var isBold = subFamily.IndexOf("bold", StringComparison.OrdinalIgnoreCase) >= 0;

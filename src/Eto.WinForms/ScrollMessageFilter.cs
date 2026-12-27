@@ -8,7 +8,7 @@ namespace Eto.WinForms
 			if (p != null)
 				return p.AutoScroll;
 			return control is swf.DataGridView
-#if NETFRAMEWORK
+#if NETFRAMEWORK && !NET20 // .NET Core has no DataGrid, and the net20 build also runs there
 			|| control is swf.DataGrid
 #endif
 			|| control is swf.TreeView

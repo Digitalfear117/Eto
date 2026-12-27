@@ -98,6 +98,7 @@ public class Form : Window
 		}
 	}
 	
+#if !NET20
 	/// <summary>
 	/// Shows the form with a task that can be awaited until it is closed
 	/// </summary>
@@ -109,6 +110,7 @@ public class Form : Window
 		Show();
 		return tcs.Task;
 	}
+#endif
 
 	/// <summary>
 	/// Interface handler for the <see cref="Form"/> control

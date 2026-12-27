@@ -7,15 +7,16 @@
 			public event EventHandler DownButtonClicked;
 			public event EventHandler UpButtonClicked;
 
-#if NET
-			static FieldInfo DefaultButtonsWidthField = typeof(swf.UpDownBase).GetField("_defaultButtonsWidth", BindingFlags.Static | BindingFlags.NonPublic);
-			static FieldInfo TextBoxField = typeof(swf.UpDownBase).GetField("_upDownEdit", BindingFlags.Instance | BindingFlags.NonPublic);
-			static FieldInfo UpDownButtonsField = typeof(swf.UpDownBase).GetField("_upDownButtons", BindingFlags.Instance | BindingFlags.NonPublic);
-#else
-			static FieldInfo DefaultButtonsWidthField = typeof(swf.UpDownBase).GetField("defaultButtonsWidth", BindingFlags.Static | BindingFlags.NonPublic);
-			static FieldInfo TextBoxField = typeof(swf.UpDownBase).GetField("upDownEdit", BindingFlags.Instance | BindingFlags.NonPublic);
-			static FieldInfo UpDownButtonsField = typeof(swf.UpDownBase).GetField("upDownButtons", BindingFlags.Instance | BindingFlags.NonPublic);
-#endif
+			// .NET Core renamed these, and the net20 build runs on both
+			static FieldInfo DefaultButtonsWidthField = GetField("defaultButtonsWidth", BindingFlags.Static);
+			static FieldInfo TextBoxField = GetField("upDownEdit", BindingFlags.Instance);
+			static FieldInfo UpDownButtonsField = GetField("upDownButtons", BindingFlags.Instance);
+
+			internal static FieldInfo GetField(string name, BindingFlags flags)
+			{
+				flags |= BindingFlags.NonPublic;
+				return typeof(swf.UpDownBase).GetField("_" + name, flags) ?? typeof(swf.UpDownBase).GetField(name, flags);
+			}
 
 
 			public swf.TextBox TextBox => TextBoxField?.GetValue(this) as swf.TextBox;

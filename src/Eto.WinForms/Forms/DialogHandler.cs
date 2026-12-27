@@ -98,6 +98,7 @@ namespace Eto.WinForms.Forms
 			}
 		}
 
+#if !NET20
 		public Task ShowModalAsync()
 		{
 			var tcs = new TaskCompletionSource<bool>();
@@ -113,6 +114,7 @@ namespace Eto.WinForms.Forms
 			});
 			return tcs.Task;
 		}
+#endif
 
         private void ClearButtons()
         {

@@ -61,6 +61,13 @@ namespace Eto.WinForms.Forms.Controls
 				}
 			}
 
+			protected override void OnFontChanged(EventArgs e)
+			{
+				// Also called when the font comes from the parent
+				ClearSize();
+				base.OnFontChanged(e);
+			}
+
 			public override string Text
 			{
 				get { return base.Text; }

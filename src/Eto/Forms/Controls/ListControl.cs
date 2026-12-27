@@ -10,7 +10,18 @@ namespace Eto.Forms;
 /// subclass bindings.
 /// </remarks>
 public class ListItemCollection : ExtendedObservableCollection<IListItem>
+#if NET20
+	, IEnumerable<object>
+#endif
 {
+#if NET20
+	IEnumerator<object> IEnumerable<object>.GetEnumerator()
+	{
+		foreach (IListItem item in Items)
+			yield return item;
+	}
+#endif
+
 	/// <summary>
 	/// Initializes a new instance of the ListItemCollection class.
 	/// </summary>

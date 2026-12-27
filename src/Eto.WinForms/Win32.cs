@@ -413,14 +413,14 @@ namespace Eto
 		[DllImport("user32.dll")]
 		public static extern int SetWindowLong(IntPtr hWnd, GWL nIndex, uint dwNewLong);
 
-		[DllImport("user32.dll", EntryPoint = "SetWindowLongPtr", SetLastError = true)]
+		[DllImport("user32.dll", EntryPoint = "SetWindowLong", SetLastError = true)]
 		static extern IntPtr SetWindowLongPtrA(IntPtr hWnd, GWL nIndex, IntPtr dwNewLong);
 		[DllImport("user32.dll", SetLastError = true)]
 		static extern IntPtr SetWindowLongPtrW(IntPtr hWnd, GWL nIndex, IntPtr dwNewLong);
 		
 		public static IntPtr SetWindowLongPtr(IntPtr hWnd, GWL nIndex, IntPtr dwNewLong)
 		{
-			if (Environment.Is64BitProcess)
+			if (Compat.Is64BitProcess)
 				return SetWindowLongPtrW(hWnd, nIndex, dwNewLong);
 			else
 				return SetWindowLongPtrA(hWnd, nIndex, dwNewLong);
@@ -434,7 +434,7 @@ namespace Eto
 		
 		public static IntPtr CallWindowProc(IntPtr lpPrevWndFunc, IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam)
 		{
-			if (Environment.Is64BitProcess)
+			if (Compat.Is64BitProcess)
 				return CallWindowProcW(lpPrevWndFunc, hWnd, Msg, wParam, lParam);
 			else
 				return CallWindowProcA(lpPrevWndFunc, hWnd, Msg, wParam, lParam);
@@ -490,6 +490,15 @@ namespace Eto
 
 		[DllImport("user32.dll")]
 		public static extern IntPtr GetAncestor(IntPtr hwnd, GA gaFlags);
+
+		// None of these are in Windows 2000 or XP
+		static Lazy<bool> clipboardListenerSupported = new Lazy<bool>(() => MethodExists("user32.dll", "AddClipboardFormatListener"));
+		static Lazy<bool> gesturesSupported = new Lazy<bool>(() => MethodExists("user32.dll", "SetGestureConfig"));
+		static Lazy<bool> stockIconsSupported = new Lazy<bool>(() => MethodExists("shell32.dll", "SHGetStockIconInfo"));
+
+		public static bool ClipboardListenerSupported => clipboardListenerSupported.Value;
+		public static bool GesturesSupported => gesturesSupported.Value;
+		public static bool StockIconsSupported => stockIconsSupported.Value;
 
 		public static bool MethodExists(string module, string method)
 		{
@@ -993,6 +1002,10 @@ namespace Eto
 
 		public static System.Drawing.Icon GetIconFromImageList(int imageListType, int iconIndex)
 		{
+			// Windows 2000 has no SHGetImageList
+			if (Environment.OSVersion.Version < new Version(5, 1))
+				return null;
+
 			var iid = IID_IImageList;
 			if (SHGetImageList(imageListType, ref iid, out var imageList) != 0)
 				return null;

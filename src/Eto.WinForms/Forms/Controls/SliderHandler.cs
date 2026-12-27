@@ -46,8 +46,9 @@ namespace Eto.WinForms.Forms.Controls
 			}
 			else if (lastValue == null || lastValue.Value != value)
 			{
-				Callback.OnValueChanged(Widget, EventArgs.Empty);
+				// PATCH: The callback can change the value again
 				lastValue = value;
+				Callback.OnValueChanged(Widget, EventArgs.Empty);
 			}
 		}
 

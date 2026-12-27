@@ -246,8 +246,8 @@ namespace Eto.WinForms.Drawing
 					{
 						Marshal.Copy(srcptr, temp, 0, len);
 						Marshal.Copy(temp, 0, copyptr, len);
-						srcptr += srcbits.Stride;
-						copyptr += copybits.Stride;
+						srcptr = new IntPtr(srcptr.ToInt64() + srcbits.Stride);
+						copyptr = new IntPtr(copyptr.ToInt64() + copybits.Stride);
 					}
 				}
 				finally

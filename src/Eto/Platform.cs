@@ -418,9 +418,11 @@ public abstract class Platform
 			if (detected == null)
 			{
 				var message = "Could not detect platform. Are you missing a platform assembly?";
+#if !NET20
 				if (errors.Count > 1)
 					throw new AggregateException(message, errors);
-				if (errors.Count == 1)
+#endif
+				if (errors.Count >= 1)
 					throw new InvalidOperationException(message, errors[0]);
 				throw new InvalidOperationException(message);
 			}

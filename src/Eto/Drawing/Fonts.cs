@@ -1,4 +1,8 @@
+#if NET20
+using FontCacheKey = Eto.Net20.Tuple<Eto.Drawing.FontFamily, float, Eto.Drawing.FontStyle, Eto.Drawing.FontDecoration>;
+#else
 using FontCacheKey = System.Tuple<Eto.Drawing.FontFamily, float, Eto.Drawing.FontStyle, Eto.Drawing.FontDecoration>;
+#endif
 
 namespace Eto.Drawing;
 

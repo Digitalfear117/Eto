@@ -26,7 +26,11 @@ namespace Eto.WinForms
 				case EtoSpecialFolder.EntryExecutable:
 					return Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
 				case EtoSpecialFolder.Downloads:
+#if NET20
+					return Path.Combine(Path.GetDirectoryName(Environment.GetFolderPath(Environment.SpecialFolder.Desktop)), "Downloads");
+#else
 					return Microsoft.WindowsAPICodePack.Shell.KnownFolders.Downloads.Path;
+#endif
 				default:
 					return Environment.GetFolderPath(Convert(folder));
 			}

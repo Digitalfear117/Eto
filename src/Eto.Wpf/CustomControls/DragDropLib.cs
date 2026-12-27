@@ -382,6 +382,9 @@ namespace System.Runtime.InteropServices.ComTypes
 					if (ManagedDataStamp.Equals(guid))
 					{
 						// Stamp matched, so deserialize
+#if NET20
+						return null;
+#else
 						DataContractSerializer typeSerializer = new DataContractSerializer(typeof(Type));
 						Type dataType = (Type)typeSerializer.ReadObject(dataStream);
 						DataContractSerializer objectSerializer = new DataContractSerializer(dataType);
@@ -392,6 +395,7 @@ namespace System.Runtime.InteropServices.ComTypes
 							return ConvertDataFromString((string)data2, dataType);
 						else
 							return null;
+#endif
 					}
 				}
 			}
@@ -443,6 +447,9 @@ namespace System.Runtime.InteropServices.ComTypes
 			// we'll try type conversion. Also, we serialize the type. That way,
 			// during deserialization, we know which type to convert back to, if
 			// appropriate.
+#if NET20
+			throw new NotSupportedException();
+#else
 			DataContractSerializer typeSerializer = new DataContractSerializer(typeof(Type));
 			typeSerializer.WriteObject(stream, data.GetType());
 			DataContractSerializer objectSerializer = new DataContractSerializer(data.GetType());
@@ -466,6 +473,7 @@ namespace System.Runtime.InteropServices.ComTypes
 			medium.unionmember = p;
 			medium.tymed = ComTypes.TYMED.TYMED_HGLOBAL;
 			medium.pUnkForRelease = null;
+#endif
 		}
 
 		/// <summary>

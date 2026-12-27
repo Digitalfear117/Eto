@@ -1,6 +1,5 @@
 using System.Windows;
 using Microsoft.Win32;
-using System.Linq;
 using System.Text;
 #if WPF
 using Eto.Wpf.Forms;
@@ -47,7 +46,7 @@ namespace Eto
 				if (GetOutlineTextMetrics(hdc, size, outlineTextMetric) == 0)
 					return default;
 
-				return Marshal.PtrToStructure<OUTLINETEXTMETRICW>(outlineTextMetric);
+				return (OUTLINETEXTMETRICW)Marshal.PtrToStructure(outlineTextMetric, typeof(OUTLINETEXTMETRICW));
 			}
 			finally
 			{
@@ -217,22 +216,27 @@ namespace Eto
 			}
 		}
 
+#if NET20
+		public static string FontsFolder => Path.Combine(Environment.GetEnvironmentVariable("windir"), "Fonts");
+#else
+		public static string FontsFolder => Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
+#endif
+
 		static string ResolveFontPath(string fileName)
 		{
-			if (string.IsNullOrWhiteSpace(fileName))
+			if (Compat.IsNullOrWhiteSpace(fileName))
 				return null;
 
 			if (Path.IsPathRooted(fileName))
 				return File.Exists(fileName) ? fileName : null;
 
-			var fontsFolder = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
-			var fullPath = Path.Combine(fontsFolder, fileName);
+			var fullPath = Path.Combine(FontsFolder, fileName);
 			return File.Exists(fullPath) ? fullPath : null;
 		}
 
 		static int GetFontNameMatchScore(string registryName, string faceName, bool bold, bool italic)
 		{
-			if (string.IsNullOrWhiteSpace(registryName) || string.IsNullOrWhiteSpace(faceName))
+			if (Compat.IsNullOrWhiteSpace(registryName) || Compat.IsNullOrWhiteSpace(faceName))
 				return -1;
 
 			var normalizedRegistryName = registryName;
@@ -260,14 +264,14 @@ namespace Eto
 			return score;
 		}
 
-		static void AddMatchesFromRegistry(RegistryKey key, string faceName, bool bold, bool italic, List<(string path, int score)> matches)
+		static void AddMatchesFromRegistry(RegistryKey key, string faceName, bool bold, bool italic, List<KeyValuePair<string, int>> matches)
 		{
 			if (key == null)
 				return;
 
 			foreach (var valueName in key.GetValueNames())
 			{
-				if (string.IsNullOrWhiteSpace(valueName))
+				if (Compat.IsNullOrWhiteSpace(valueName))
 					continue;
 
 				var score = GetFontNameMatchScore(valueName, faceName, bold, italic);
@@ -276,8 +280,8 @@ namespace Eto
 
 				var value = key.GetValue(valueName) as string;
 				var path = ResolveFontPath(value);
-				if (!string.IsNullOrWhiteSpace(path))
-					matches.Add((path, score));
+				if (!Compat.IsNullOrWhiteSpace(path))
+					matches.Add(new KeyValuePair<string, int>(path, score));
 			}
 		}
 
@@ -289,12 +293,12 @@ namespace Eto
 			try
 			{
 				var faceName = GetFaceName(font);
-				if (string.IsNullOrWhiteSpace(faceName))
+				if (Compat.IsNullOrWhiteSpace(faceName))
 					return null;
 
 				var bold = font.Style.HasFlag(sd.FontStyle.Bold);
 				var italic = font.Style.HasFlag(sd.FontStyle.Italic);
-				var matches = new List<(string path, int score)>();
+				var matches = new List<KeyValuePair<string, int>>();
 
 				using (var machineKey = Registry.LocalMachine.OpenSubKey(@"Software\Microsoft\Windows NT\CurrentVersion\Fonts"))
 				{
@@ -306,8 +310,8 @@ namespace Eto
 				}
 
 				return matches
-					.OrderByDescending(r => r.score)
-					.Select(r => r.path)
+					.OrderByDescending(r => r.Value)
+					.Select(r => r.Key)
 					.FirstOrDefault();
 			}
 			catch

@@ -59,6 +59,7 @@ public class Dialog<T> : Dialog
 		return Result;
 	}
 
+#if !NET20
 	/// <summary>
 	/// Shows the dialog modally asynchronously
 	/// </summary>
@@ -68,6 +69,7 @@ public class Dialog<T> : Dialog
 		return base.ShowModalAsync()
 			.ContinueWith(t => Result, TaskContinuationOptions.OnlyOnRanToCompletion);
 	}
+#endif
 
 	/// <summary>
 	/// Shows the dialog and blocks until the user closes the dialog
@@ -84,6 +86,7 @@ public class Dialog<T> : Dialog
 		return Result;
 	}
 
+#if !NET20
 	/// <summary>
 	/// Shows the dialog modally asynchronously
 	/// </summary>
@@ -97,6 +100,7 @@ public class Dialog<T> : Dialog
 		return base.ShowModalAsync(owner)
 			.ContinueWith(t => Result, TaskContinuationOptions.OnlyOnRanToCompletion);
 	}
+#endif
 
 	/// <summary>
 	/// Close the dialog with the specified result
@@ -219,6 +223,7 @@ public class Dialog : Window
 		Handler.ShowModal();
 	}
 
+#if !NET20
 	/// <summary>
 	/// Shows the dialog modally asynchronously
 	/// </summary>
@@ -233,7 +238,9 @@ public class Dialog : Window
 		Owner = owner != null ? owner.ParentWindow : null;
 		return ShowModalAsync();
 	}
+#endif
 
+#if !NET20
 	/// <summary>
 	/// Shows the dialog modally asynchronously
 	/// </summary>
@@ -249,6 +256,7 @@ public class Dialog : Window
 
 		return Handler.ShowModalAsync();
 	}
+#endif
 
 	/// <summary>
 	/// Handler interface for the <see cref="Dialog"/> class
@@ -266,10 +274,12 @@ public class Dialog : Window
 		/// </summary>
 		void ShowModal();
 
+#if !NET20
 		/// <summary>
 		/// Shows the dialog modally asynchronously
 		/// </summary>
 		Task ShowModalAsync();
+#endif
 
 		/// <summary>
 		/// Gets or sets the default button.

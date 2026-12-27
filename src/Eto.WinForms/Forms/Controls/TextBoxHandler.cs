@@ -9,7 +9,7 @@ namespace Eto.WinForms.Forms.Controls
 			MaxLength = 0;
 
 			// PATCH: Port WinForms dark mode changes
-			if (swf.Application.IsDarkModeEnabled)
+			if (ApplicationHandler.IsDarkModeEnabled)
 				BorderStyle = swf.BorderStyle.FixedSingle;
 		}
 

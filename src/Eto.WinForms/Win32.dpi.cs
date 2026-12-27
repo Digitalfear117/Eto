@@ -11,6 +11,7 @@ namespace Eto
 	{
 		static Lazy<bool> perMonitorThreadDpiSupported = new Lazy<bool>(() => MethodExists("User32.dll", "SetThreadDpiAwarenessContext"));
 		static Lazy<bool> perMonitorDpiSupported = new Lazy<bool>(() => MethodExists("shcore.dll", "SetProcessDpiAwareness"));
+		static Lazy<bool> processDpiAwareSupported = new Lazy<bool>(() => MethodExists("user32.dll", "IsProcessDPIAware"));
 		static Lazy<bool> monitorDpiSupported = new Lazy<bool>(() => MethodExists("shcore.dll", "GetDpiForMonitor"));
 
 		public static bool PerMontiorThreadDpiSupported => perMonitorThreadDpiSupported.Value;
@@ -125,12 +126,19 @@ namespace Eto
 		
 		public static bool IsSystemDpiAware => PerMonitorDpiSupported ?
 			(Win32.GetProcessDpiAwareness(IntPtr.Zero, out var awareness) == 0 && awareness == Win32.PROCESS_DPI_AWARENESS.SYSTEM_DPI_AWARE) :
-			Win32.IsProcessDPIAware();
+			(processDpiAwareSupported.Value && Win32.IsProcessDPIAware());
 
 		[DllImport("gdi32.dll")]
 		public static extern int GetDeviceCaps(IntPtr hdc, int nIndex);
 
-		public static float SystemDpi => (PerMontiorThreadDpiSupported ? Win32.GetDpiForSystem() : (uint)Win32.GetDeviceCaps(IntPtr.Zero, 88 /*LOGPIXELSX*/)) / 96f;
+		// GetDeviceCaps returns 0 without a DC
+		static Lazy<uint> screenDpi = new Lazy<uint>(() =>
+		{
+			using (var graphics = System.Drawing.Graphics.FromHwnd(IntPtr.Zero))
+				return (uint)graphics.DpiX;
+		});
+
+		public static float SystemDpi => (PerMontiorThreadDpiSupported ? Win32.GetDpiForSystem() : screenDpi.Value) / 96f;
 
 		class ScreenHelper : LogicalScreenHelper<swf.Screen>
 		{

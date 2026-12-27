@@ -1,4 +1,6 @@
+#if NET7_0_OR_GREATER
 using System.Numerics;
+#endif
 
 namespace Eto.Forms;
 
@@ -226,10 +228,10 @@ public class NumericMaskedTextStepper<T> : MaskedTextStepper<T>
 		var type = typeof(T);
 		if (TypeDefaults.TryGetValue(type, out var defaults))
 		{
-			_minValue = (T)defaults.min;
-			_maxValue = (T)defaults.max;
-			_increment = (T)defaults.increment;
-			_roundFunc = (Func<object, int, object>)defaults.roundFunc;
+			_minValue = (T)defaults.Min;
+			_maxValue = (T)defaults.Max;
+			_increment = (T)defaults.Increment;
+			_roundFunc = defaults.RoundFunc;
 		}
 		else
 		{
@@ -238,19 +240,35 @@ public class NumericMaskedTextStepper<T> : MaskedTextStepper<T>
 		Provider.Value = default;
 	}
 
-	Dictionary<Type, (object min, object max, object increment, int maxdecimals, Func<object, int, object> roundFunc)> TypeDefaults = new ()
+	class NumericDefaults
 	{
-		{ typeof(byte), (byte.MinValue, byte.MaxValue, (byte)1, 0, null) },
-		{ typeof(sbyte), (sbyte.MinValue, sbyte.MaxValue, (sbyte)1, 0, null) },
-		{ typeof(short), (short.MinValue, short.MaxValue, (short)1, 0, null) },
-		{ typeof(ushort), (ushort.MinValue, ushort.MaxValue, (ushort)1, 0, null) },
-		{ typeof(int), (int.MinValue, int.MaxValue, 1, 0, null) },
-		{ typeof(uint), (uint.MinValue, uint.MaxValue, 1u, 0, null) },
-		{ typeof(long), (long.MinValue, long.MaxValue, 1L, 0, null) },
-		{ typeof(ulong), (ulong.MinValue, ulong.MaxValue, 1UL, 0, null) },
-		{ typeof(float), (float.MinValue, float.MaxValue, 1f, 7, (v, i) => Math.Round((float)v, Math.Min(i, 7))) },
-		{ typeof(double), (double.MinValue, double.MaxValue, 1d, 15, (v, i) => Math.Round((double)v, Math.Min(i, 15))) },
-		{ typeof(decimal), (decimal.MinValue, decimal.MaxValue, 1m, 28, (v, i) => Math.Round((decimal)v, Math.Min(i, 28))) }
+		public readonly object Min;
+		public readonly object Max;
+		public readonly object Increment;
+		public readonly Func<object, int, object> RoundFunc;
+
+		public NumericDefaults(object min, object max, object increment, Func<object, int, object> roundFunc)
+		{
+			Min = min;
+			Max = max;
+			Increment = increment;
+			RoundFunc = roundFunc;
+		}
+	}
+
+	Dictionary<Type, NumericDefaults> TypeDefaults = new ()
+	{
+		{ typeof(byte), new NumericDefaults(byte.MinValue, byte.MaxValue, (byte)1, null) },
+		{ typeof(sbyte), new NumericDefaults(sbyte.MinValue, sbyte.MaxValue, (sbyte)1, null) },
+		{ typeof(short), new NumericDefaults(short.MinValue, short.MaxValue, (short)1, null) },
+		{ typeof(ushort), new NumericDefaults(ushort.MinValue, ushort.MaxValue, (ushort)1, null) },
+		{ typeof(int), new NumericDefaults(int.MinValue, int.MaxValue, 1, null) },
+		{ typeof(uint), new NumericDefaults(uint.MinValue, uint.MaxValue, 1u, null) },
+		{ typeof(long), new NumericDefaults(long.MinValue, long.MaxValue, 1L, null) },
+		{ typeof(ulong), new NumericDefaults(ulong.MinValue, ulong.MaxValue, 1UL, null) },
+		{ typeof(float), new NumericDefaults(float.MinValue, float.MaxValue, 1f, (v, i) => Math.Round((float)v, Math.Min(i, 7))) },
+		{ typeof(double), new NumericDefaults(double.MinValue, double.MaxValue, 1d, (v, i) => Math.Round((double)v, Math.Min(i, 15))) },
+		{ typeof(decimal), new NumericDefaults(decimal.MinValue, decimal.MaxValue, 1m, (v, i) => Math.Round((decimal)v, Math.Min(i, 28))) }
 	};
 
 	void UpdateValidDirection()
@@ -357,38 +375,22 @@ public class NumericMaskedTextStepper<T> : MaskedTextStepper<T>
 	}
 
 #if !NET7_0_OR_GREATER
-	static Delegate GetAddDelegate(Type type)
+	static T Calculate(T val, T increment, int direction)
 	{
-		// 1. Create expression parameters targeting those types
-		ParameterExpression paramA = Expression.Parameter(type, "a");
-		ParameterExpression paramB = Expression.Parameter(type, "b");
-
-		// 2. Generate the mathematical Add expression
-		BinaryExpression addExpression = Expression.Add(paramA, paramB);
-
-		// 3. Compile the expression into a reusable delegate execution block
-		var lambda = Expression.Lambda(addExpression, paramA, paramB);
-		var compiledDelegate = lambda.Compile();
-		return compiledDelegate;
+		object result;
+		if (typeof(T) == typeof(float) || typeof(T) == typeof(double))
+			result = Convert.ToDouble(val) + Convert.ToDouble(increment) * direction;
+		else
+			result = Convert.ToDecimal(val) + Convert.ToDecimal(increment) * direction;
+		try
+		{
+			return (T)Convert.ChangeType(result, typeof(T), CultureInfo.InvariantCulture);
+		}
+		catch (OverflowException)
+		{
+			return val;
+		}
 	}
-	
-	static Delegate GetSubtractDelegate(Type type)
-	{
-		// 1. Create expression parameters targeting those types
-		ParameterExpression paramA = Expression.Parameter(type, "a");
-		ParameterExpression paramB = Expression.Parameter(type, "b");
-	
-		// 2. Generate the mathematical Subtract expression
-		BinaryExpression subtractExpression = Expression.Subtract(paramA, paramB);
-
-		// 3. Compile the expression into a reusable delegate execution block
-		var lambda = Expression.Lambda(subtractExpression, paramA, paramB);
-		var compiledDelegate = lambda.Compile();
-		return compiledDelegate;
-	} 
-
-	static Delegate _addDelegate = GetAddDelegate(typeof(T));
-	static Delegate _subtractDelegate = GetSubtractDelegate(typeof(T));
 #endif
 
 	private T Add(T val, T increment)
@@ -396,7 +398,7 @@ public class NumericMaskedTextStepper<T> : MaskedTextStepper<T>
 #if NET7_0_OR_GREATER
 		return val + increment;
 #else
-		return _addDelegate != null ? (T)_addDelegate.DynamicInvoke(val, increment) : throw new InvalidOperationException($"The type {typeof(T)} does not support addition operator.");
+		return Calculate(val, increment, 1);
 #endif
 		
 	}
@@ -406,7 +408,7 @@ public class NumericMaskedTextStepper<T> : MaskedTextStepper<T>
 #if NET7_0_OR_GREATER
 		return val - increment;
 #else
-		return _subtractDelegate != null ? (T)_subtractDelegate.DynamicInvoke(val, increment) : throw new InvalidOperationException($"The type {typeof(T)} does not support subtraction operator.");
+		return Calculate(val, increment, -1);
 #endif
 	}
 }

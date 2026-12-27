@@ -504,6 +504,7 @@ namespace Eto.WinForms
 				case swf.FormBorderStyle.FixedToolWindow:
 					return WindowStyle.Utility;
 				case swf.FormBorderStyle.Fixed3D:
+				case swf.FormBorderStyle.FixedSingle:
 				case swf.FormBorderStyle.Sizable:
 				case swf.FormBorderStyle.FixedDialog:
 					return WindowStyle.Default;

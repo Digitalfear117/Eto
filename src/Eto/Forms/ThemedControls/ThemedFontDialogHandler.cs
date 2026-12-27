@@ -110,7 +110,7 @@ public class ThemedFontDialogHandler : WidgetHandler<Widget, FontDialog, FontDia
 			_families = Fonts.AvailableFontFamilies
 				.OrderBy(r => r.LocalizedName, StringComparer.CurrentCultureIgnoreCase)
 				.ToList();
-			_familyDropDown.DataStore = _families.Select(r => r.LocalizedName).ToList();
+			_familyDropDown.DataStore = _families.Select(r => (object)r.LocalizedName).ToList();
 
 			_familyDropDown.SelectedIndexChanged += (_, __) =>
 			{
@@ -203,7 +203,7 @@ public class ThemedFontDialogHandler : WidgetHandler<Widget, FontDialog, FontDia
 			_typefaces = family?.Typefaces
 				.OrderBy(r => r.LocalizedName, StringComparer.CurrentCultureIgnoreCase)
 				.ToList() ?? new List<FontTypeface>();
-			_typefaceDropDown.DataStore = _typefaces.Select(r => r.LocalizedName).ToList();
+			_typefaceDropDown.DataStore = _typefaces.Select(r => (object)r.LocalizedName).ToList();
 			if (_typefaces.Count > 0)
 				_typefaceDropDown.SelectedIndex = 0;
 		}

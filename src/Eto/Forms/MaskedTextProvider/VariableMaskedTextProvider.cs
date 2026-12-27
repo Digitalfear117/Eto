@@ -109,7 +109,7 @@ public abstract class VariableMaskedTextProvider : IMaskedTextProvider
 		get { return sb.ToString(); }
 		set
 		{
-			sb.Clear();
+			sb.Length = 0;
 			if (value != null)
 			{
 				int pos = 0;

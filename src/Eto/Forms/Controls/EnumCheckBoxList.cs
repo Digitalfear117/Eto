@@ -49,7 +49,7 @@ public class EnumCheckBoxList<T> : CheckBoxList
 	public new IEnumerable<T> SelectedValues
 	{
 		get { return base.SelectedValues.Cast<EnumValue>().Select(r => r.Value); }
-		set { base.SelectedValues = DataStore?.OfType<EnumValue>().Where(r => value.Contains(r.Value)) ?? Enumerable.Empty<object>(); }
+		set { base.SelectedValues = DataStore?.OfType<EnumValue>().Where(r => value.Contains(r.Value)).Cast<object>() ?? Enumerable.Empty<object>(); }
 	}
 
 	/// <summary>
@@ -108,7 +108,7 @@ public class EnumCheckBoxList<T> : CheckBoxList
 					var includedFlags = values.OfType<object>().Where(r => !Equals(r, value) && (((int)objValue & (int)r) != 0)).ToList();
 					if (includedFlags.Count > 1)
 					{
-						enumValue.ToolTip = string.Join(" | ", includedFlags.Select(r => GetText != null ? GetText((T)r) : Enum.GetName(type, r)));
+						enumValue.ToolTip = string.Join(" | ", includedFlags.Select(r => GetText != null ? GetText((T)r) : Enum.GetName(type, r)).ToArray());
 					}
 				}
 				items.Add(enumValue);

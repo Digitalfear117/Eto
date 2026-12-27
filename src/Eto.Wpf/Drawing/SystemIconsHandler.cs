@@ -44,6 +44,11 @@ public class SystemIconsHandler : SystemIcons.IHandler
 
 	Icon GetSystemIcon(Win32.SHSTOCKICONID icon_id, SystemIconSize size)
 	{
+#if WINFORMS
+		if (!Win32.StockIconsSupported)
+			return WithSize(GetOldSystemIcon(icon_id, size), size);
+#endif
+
 		// Try to get a high-DPI icon via SHGetImageList
 		var pixels = GetDesiredPixels(size);
 		var sii = new Win32.SHSTOCKICONINFO();
@@ -67,10 +72,39 @@ public class SystemIconsHandler : SystemIcons.IHandler
 		sii = new Win32.SHSTOCKICONINFO();
 		sii.cbSize = (UInt32)Marshal.SizeOf(typeof(Win32.SHSTOCKICONINFO));
 		Win32.SHGetStockIconInfo(icon_id, flags, ref sii);
+#if WINFORMS
+		if (sii.hIcon == IntPtr.Zero)
+			return WithSize(GetOldSystemIcon(icon_id, size), size);
+#endif
 		var fallbackIcon = (sd.Icon)sd.Icon.FromHandle(sii.hIcon).Clone();
 		Win32.DestroyIcon(sii.hIcon);
 		return WithSize(new Icon(new IconHandler(fallbackIcon)), size);
 	}
+
+#if WINFORMS
+	// Windows 2000 and XP have no stock icons to ask for
+	private static Icon GetOldSystemIcon(Win32.SHSTOCKICONID icon_id, SystemIconSize size)
+	{
+		if (icon_id == Win32.SHSTOCKICONID.SIID_FOLDER || icon_id == Win32.SHSTOCKICONID.SIID_FOLDEROPEN)
+		{
+			var folder = ShellIcon.GetFolderIcon(
+				size == SystemIconSize.Large ? ShellIcon.IconSize.Large : ShellIcon.IconSize.Small,
+				icon_id == Win32.SHSTOCKICONID.SIID_FOLDEROPEN ? ShellIcon.FolderType.Open : ShellIcon.FolderType.Closed);
+			if (folder != null)
+				return new Icon(new IconHandler(folder));
+		}
+
+		var icon = icon_id switch
+		{
+			Win32.SHSTOCKICONID.SIID_HELP => sd.SystemIcons.Question,
+			Win32.SHSTOCKICONID.SIID_ERROR => sd.SystemIcons.Error,
+			Win32.SHSTOCKICONID.SIID_INFO => sd.SystemIcons.Information,
+			Win32.SHSTOCKICONID.SIID_WARNING => sd.SystemIcons.Warning,
+			_ => sd.SystemIcons.Application
+		};
+		return new Icon(new IconHandler((sd.Icon)icon.Clone()));
+	}
+#endif
 
 	private static int GetDesiredPixels(SystemIconSize size)
 	{

@@ -124,11 +124,14 @@ static class ShellIcon
 
 		// Get the folder icon
 		var shfi = new Shell32.SHFILEINFO();
-		Shell32.SHGetFileInfo(null,
+		Shell32.SHGetFileInfo("folder",
 			Shell32.FILE_ATTRIBUTE_DIRECTORY,
 			ref shfi,
 			(uint)Marshal.SizeOf(shfi),
 			flags);
+
+		if (shfi.hIcon == IntPtr.Zero)
+			return null;
 
 		// Now clone the icon, so that it can be successfully stored in an ImageList
 		var icon = (System.Drawing.Icon)System.Drawing.Icon.FromHandle(shfi.hIcon).Clone();

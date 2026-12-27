@@ -363,6 +363,7 @@ public class WebView : Control
 	/// <param name="script">Script result.</param>
 	public string ExecuteScript(string script) => Handler.ExecuteScript(script);
 
+#if !NET20
 	/// <summary>
 	/// Executes the specified javascript in the context of the current page asynchronously, returning its result.
 	/// </summary>
@@ -372,6 +373,7 @@ public class WebView : Control
 	/// <returns>A task with the script to execute.</returns>
 	/// <param name="script">Script result.</param>
 	public Task<string> ExecuteScriptAsync(string script) => Handler.ExecuteScriptAsync(script);
+#endif
 
 	/// <summary>
 	/// Gets the document title of the current page.
@@ -612,12 +614,14 @@ public class WebView : Control
 		/// <param name="script">Script result.</param>
 		string ExecuteScript(string script);
 
+#if !NET20
 		/// <summary>
 		/// Executes the specified javascript in the context of the current page asynchronously, returning its result.
 		/// </summary>
 		/// <returns>A task with the script to execute.</returns>
 		/// <param name="script">Script result.</param>
 		Task<string> ExecuteScriptAsync(string script);
+#endif
 
 		/// <summary>
 		/// Shows the print dialog for the current page.

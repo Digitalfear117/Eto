@@ -1,4 +1,3 @@
-using System.Windows.Controls;
 
 namespace Eto.WinForms.Drawing
 {

@@ -477,6 +477,7 @@ public class Application : Widget
 	/// <param name="action">Action to queue on the UI thread.</param>
 	public virtual void AsyncInvoke(Action action) => Handler.AsyncInvoke(action);
 
+#if !NET20
 	/// <summary>
 	/// Invokes the specified function on the UI thread asynchronously and return the result in a Task.
 	/// </summary>
@@ -500,7 +501,9 @@ public class Application : Widget
 		});
 		return tcs.Task;
 	}
+#endif
 
+#if !NET20
 	/// <summary>
 	/// Invokes the specified action on the UI thread asynchronously with a Task.
 	/// </summary>
@@ -523,6 +526,7 @@ public class Application : Widget
 		});
 		return tcs.Task;
 	}
+#endif
 
 	/// <summary>
 	/// Quits the application

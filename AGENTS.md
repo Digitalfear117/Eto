@@ -122,6 +122,19 @@ Core `Eto` project targets `netstandard2.0;net6.0;net8.0;net10.0`.
 Platform backends live in `src/Eto.<Platform>/` (Gtk, Mac, Wpf, WinForms, WinUI, iOS,
 Android, Direct2D). Solution: `src/Eto.slnx`.
 
+## .NET Framework 2.0 (`net20`) build of `Eto` and `Eto.WinForms`
+
+- Has to run on Windows 2000. Check that a Win32 call exists there before using it
+  (`Win32.MethodExists`), and don't assume a visual style exists (XP has no `Explorer::TreeView`).
+- `src/Eto/Net20` stands in for LINQ, `Action`/`Func`, `ICommand` and so on. Keep these out of the
+  `System` namespace, or they clash with the real types in apps on newer frameworks.
+- There are no expression trees. Lambda bindings and `RegisterEvent` read the lambda's IL instead
+  (`LambdaReader`), which only understands plain property/method access.
+- The same DLL also runs on .NET 8 and later, so `#if NET`/`NETFRAMEWORK` can't tell which one it's
+  on. Look up private WinForms fields by both names (`_name` and `name`), and avoid `?.` on
+  reflection types: it compiles to a direct call, which skips overrides that 2.0 didn't have.
+- Not in this build: async methods, WebView, the Vista folder dialog, taskbar overlay icons.
+
 ## Gtk preferred-size gotchas (non-obvious)
 
 - **GTK returns a *stale* preferred size on the first size request after `ShowAll` on an

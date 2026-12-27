@@ -91,7 +91,13 @@ public class ThemedPropertyGridHandler : ThemedControlHandler<ThemedPropertyGrid
 public class ThemedPropertyGrid : Panel, IValueTypeWrapperHost
 {
 	List<object> _selectedObjects;
-	IComparer<PropertyDescriptor> _propertySort = Comparer<PropertyDescriptor>.Create((x, y) => string.Compare(x.Name, y.Name, StringComparison.CurrentCulture));
+	IComparer<PropertyDescriptor> _propertySort = new PropertyNameComparer();
+
+	class PropertyNameComparer : IComparer<PropertyDescriptor>
+	{
+		public int Compare(PropertyDescriptor x, PropertyDescriptor y) => string.Compare(x.Name, y.Name, StringComparison.CurrentCulture);
+	}
+
 	IComparer<string> _categorySort = Comparer<string>.Default;
 	bool _showCategories = true;
 	bool _showDescription = true;
@@ -129,7 +135,7 @@ public class ThemedPropertyGrid : Panel, IValueTypeWrapperHost
 
 	}
 
-	private void customTypes_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+	private void customTypes_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
 	{
 		SetupTypes();
 	}
@@ -436,13 +442,13 @@ public class ThemedPropertyGrid : Panel, IValueTypeWrapperHost
 				return PropertyType.GetElementType();
 			else
 			{
-				var interfaces = PropertyType.GetTypeInfo().ImplementedInterfaces;
+				var interfaces = PropertyType.GetInterfaces();
 				foreach (var i in interfaces)
 				{
 					if (i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IEnumerable<>)
-					                                  && i.GenericTypeArguments.Length == 1)
+					                                  && i.GetGenericArguments().Length == 1)
 					{
-						return i.GenericTypeArguments[0];
+						return i.GetGenericArguments()[0];
 					}
 				}
 			}
@@ -1206,7 +1212,11 @@ public class ThemedPropertyGrid : Panel, IValueTypeWrapperHost
 	{
 		if (!Loaded)
 			return;
+#if NET20
+		ThreadPool.QueueUserWorkItem(_ =>
+#else
 		Task.Run(() =>
+#endif
 		{
 			// do this stuff in the background
 			var properties = GetCommonProperties();

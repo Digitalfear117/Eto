@@ -31,6 +31,7 @@ namespace Eto
 			return null;
 		}
 
+#if !NET20
 		internal static MemberExpression GetMemberInfo(this Expression method)
 		{
 			var lambda = method as LambdaExpression;
@@ -49,5 +50,6 @@ namespace Eto
 
 			return null;
 		}
+#endif
 	}
 }

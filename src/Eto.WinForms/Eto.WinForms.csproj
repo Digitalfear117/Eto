@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework Condition="$(TargetFrameworkOverride) == ''">net10.0-windows</TargetFramework>
+    <TargetFrameworks Condition="$(TargetFrameworkOverride) == ''">net20;net10.0-windows</TargetFrameworks>
     <TargetFrameworks Condition="$(TargetFrameworkOverride) != ''">$(TargetFrameworkOverride)</TargetFrameworks>
     <OutputType>Library</OutputType>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
@@ -11,6 +11,12 @@
     <GenerateResourceUsePreserializedResources>True</GenerateResourceUsePreserializedResources>
   </PropertyGroup>
   
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net20'">
+    <LangVersion>latest</LangVersion>
+    <UseWindowsForms>false</UseWindowsForms>
+    <GenerateResourceUsePreserializedResources>False</GenerateResourceUsePreserializedResources>
+  </PropertyGroup>
+
   <PropertyGroup>
     <PackageId>Eto.Platform.Windows</PackageId>
     <Title>Eto.Forms - Windows Forms Platform</Title>
@@ -25,7 +31,7 @@ You do not need to use any of the classes of this assembly (unless customizing t
     </PackageDescription>
   </PropertyGroup>
 
-  <PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' != 'net20'">
     <EmbedReferences>Interop.SHDocVw</EmbedReferences>
     <EmbedPrefix>Eto.WinForms.CustomControls.Assemblies</EmbedPrefix>
   </PropertyGroup>
@@ -42,7 +48,7 @@ You do not need to use any of the classes of this assembly (unless customizing t
     <Using Include="System.Drawing.Drawing2D" Alias="sd2" />
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != 'net20'">
     <Reference Include="..\..\lib\SHDocVw\Interop.SHDocVw.dll" EmbedInteropTypes="False" Private="False" />
   </ItemGroup>
 
@@ -51,6 +57,13 @@ You do not need to use any of the classes of this assembly (unless customizing t
     <Reference Include="System.Drawing" Pack="False" />
     <Reference Include="System.Windows.Forms" Pack="False" />
     <Reference Include="System.Core" Pack="False" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net20'">
+    <Reference Include="System" Pack="False" />
+    <Reference Include="System.Xml" Pack="False" />
+    <Reference Include="System.Drawing" Pack="False" />
+    <Reference Include="System.Windows.Forms" Pack="False" />
   </ItemGroup>
 
   <ItemGroup>
@@ -123,6 +136,26 @@ You do not need to use any of the classes of this assembly (unless customizing t
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\Shared\Compat.cs">
+      <Link>Compat.cs</Link>
+    </Compile>
+    <Compile Include="..\Shared\CompilerAttributes.cs">
+      <Link>CompilerAttributes.cs</Link>
+    </Compile>
+  </ItemGroup>
+
+  <!-- WebView and the Vista folder dialog need libraries that don't exist for net20, and nothing uses Resources.resx -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net20'">
+    <Compile Remove="Forms\Controls\WebViewHandler.cs" />
+    <Compile Remove="..\Eto.Wpf\Forms\Controls\WebView2Handler.cs" />
+    <Compile Remove="..\Eto.Wpf\Forms\VistaSelectFolderDialogHandler.cs" />
+    <Compile Remove="..\Eto.Wpf\CustomControls\HttpServer.cs" />
+    <Compile Remove="..\Shared\HttpClientExtensions.cs" />
+    <Compile Remove="Resources.Designer.cs" />
+    <EmbeddedResource Remove="Resources.resx" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Eto\Eto.csproj" />
   </ItemGroup>
 
@@ -130,7 +163,7 @@ You do not need to use any of the classes of this assembly (unless customizing t
     <EmbeddedResource Include="CustomControls\CalendarPicker.png" />
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != 'net20'">
     <PackageReference Include="Microsoft-WindowsAPICodePack-Shell" Version="1.1.4" />
    	<PackageReference Include="Microsoft.Web.WebView2" Version="1.0.1938.49" PrivateAssets="all" />
   </ItemGroup>

@@ -265,7 +265,7 @@ public class SegmentedButton : Control, IBindableWidgetContainer
 		set => Handler.SelectedIndex = value;
 	}
 
-	IEnumerable<BindableWidget> IBindableWidgetContainer.Children => Items;
+	IEnumerable<BindableWidget> IBindableWidgetContainer.Children => Items.Cast<BindableWidget>();
 
 	/// <summary>
 	/// Selects all items when <see cref="SelectionMode"/> is set to Multiple.

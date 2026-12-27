@@ -83,7 +83,7 @@ namespace Eto.WinForms.Drawing
 
 		public static IEnumerable<string> GetInstalledFontFiles()
 		{
-			var fontsFolder = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
+			var fontsFolder = Win32.FontsFolder;
 
 			using (var installedFonts = Registry.LocalMachine.OpenSubKey(@"Software\Microsoft\Windows NT\CurrentVersion\Fonts"))
 			{
@@ -92,7 +92,7 @@ namespace Eto.WinForms.Drawing
 					foreach (var installedFont in installedFonts.GetValueNames())
 					{
 						var filename = installedFonts.GetValue(installedFont) as string;
-						if (string.IsNullOrWhiteSpace(filename))
+						if (Compat.IsNullOrWhiteSpace(filename))
 							continue;
 						if (!Path.IsPathRooted(filename))
 							filename = Path.Combine(fontsFolder, filename);

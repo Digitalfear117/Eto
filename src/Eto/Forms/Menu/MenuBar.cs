@@ -170,7 +170,7 @@ public class MenuBar : Menu, ISubmenu, IBindableWidgetContainer
 		get { return HelpMenu.Items; }
 	}
 
-	IEnumerable<BindableWidget> IBindableWidgetContainer.Children => Items;
+	IEnumerable<BindableWidget> IBindableWidgetContainer.Children => Items.Cast<BindableWidget>();
 
 	/// <summary>
 	/// Initializes a new instance of the <see cref="Eto.Forms.MenuBar"/> class.

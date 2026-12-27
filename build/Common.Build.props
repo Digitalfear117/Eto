@@ -42,21 +42,22 @@
     <Using Include="System.Diagnostics" />
     <Using Include="System.Globalization" />
     <Using Include="System.IO" />
-    <Using Include="System.Linq" />
-    <Using Include="System.Linq.Expressions" />
+    <Using Include="System.Linq" Condition="'$(TargetFramework)' != 'net20'" />
+    <Using Include="System.Linq.Expressions" Condition="'$(TargetFramework)' != 'net20'" />
     <Using Include="System.Reflection" />
     <Using Include="System.Runtime.InteropServices" />
     <Using Include="System.Runtime.Serialization" />
     <Using Include="System.Text" />
     <Using Include="System.Text.RegularExpressions" />
     <Using Include="System.Threading" />
-    <Using Include="System.Threading.Tasks" />
+    <Using Include="System.Threading.Tasks" Condition="'$(TargetFramework)' != 'net20'" />
     <Using Include="Eto.Forms" />
     <Using Include="Eto.Drawing" />
     <Using Include="Eto.Forms.Container" Alias="Container" />
     <Using Include="Eto.Forms.Calendar" Alias="Calendar" />
     <Using Include="System.ComponentModel" Alias="sc" />
-    <Using Include="System.Windows.Input.ICommand" Alias="ICommand" />
+    <Using Include="System.Windows.Input.ICommand" Alias="ICommand" Condition="'$(TargetFramework)' != 'net20'" />
+    <Using Include="Eto.Net20" Condition="'$(TargetFramework)' == 'net20'" />
   </ItemGroup>
 
   <Import Condition="Exists('$(BasePath)..\Eto.Common.props')" Project="$(BasePath)..\Eto.Common.props" />

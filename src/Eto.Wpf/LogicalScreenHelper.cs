@@ -1,4 +1,3 @@
-using System.Linq;
 #if WPF
 #elif WINFORMS
 using Eto.WinForms.Forms;

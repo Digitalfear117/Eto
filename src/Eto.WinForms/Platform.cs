@@ -31,8 +31,10 @@ namespace Eto.WinForms
 		{
 			AddTo(this);
 
+#if !NET20
 			// use WebView2 by default as it is more modern than IE
 			UseWebView2();
+#endif
 		}
 
 		public static void AddTo(Eto.Platform p)
@@ -161,9 +163,11 @@ namespace Eto.WinForms
 			p.Add<OpenWithDialog.IHandler>(() => new OpenWithDialogHandler());
 			p.Add<PixelLayout.IHandler>(() => new PixelLayoutHandler());
 			p.Add<SaveFileDialog.IHandler>(() => new SaveFileDialogHandler());
+#if !NET20
 			if (Microsoft.WindowsAPICodePack.Dialogs.CommonFileDialog.IsPlatformSupported)
 				p.Add<SelectFolderDialog.IHandler>(() => new VistaSelectFolderDialogHandler());
 			else
+#endif
 				p.Add<SelectFolderDialog.IHandler>(() => new SelectFolderDialogHandler());
 			p.Add<TableLayout.IHandler>(() => new TableLayoutHandler());
 			p.Add<UITimer.IHandler>(() => new UITimerHandler());
@@ -190,6 +194,7 @@ namespace Eto.WinForms
 #endif
 		}
 
+#if !NET20
 		/// <summary>
 		/// Uses the WinForms WebBrowser control for Eto's WebView
 		/// </summary>
@@ -220,5 +225,6 @@ namespace Eto.WinForms
 				return new WebViewHandler();
 			}
 		}
+#endif
 	}
 }

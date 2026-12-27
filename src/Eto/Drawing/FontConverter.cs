@@ -67,14 +67,14 @@ class FontConverter : sc.TypeConverter
 					}
 
 					FontDecoration tdecoration;
-					if (Enum.TryParse(cur, true, out tdecoration))
+					if (Compat.TryParseEnum(cur, true, out tdecoration))
 					{
 						decoration |= tdecoration;
 						continue;
 					}
 
 					FontStyle tstyle;
-					if (Enum.TryParse(cur, true, out tstyle))
+					if (Compat.TryParseEnum(cur, true, out tstyle))
 					{
 						style |= tstyle;
 						continue;
@@ -97,7 +97,7 @@ class FontConverter : sc.TypeConverter
 				if (familyName.StartsWith(SystemFontPrefix, StringComparison.OrdinalIgnoreCase))
 				{
 					SystemFont systemFont;
-					if (Enum.TryParse(familyName.Substring(SystemFontPrefix.Length), true, out systemFont))
+					if (Compat.TryParseEnum(familyName.Substring(SystemFontPrefix.Length), true, out systemFont))
 						return new Font(systemFont, size, decoration);
 				}
 

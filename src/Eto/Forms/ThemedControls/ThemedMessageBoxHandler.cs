@@ -183,7 +183,7 @@ namespace Eto.Forms.ThemedControls
 			{
 				var clipboard = new Clipboard();
 				var divider = "---------------------------\n";
-				var buttons = string.Join("   ", NegativeButtons.Concat(PositiveButtons).Select(r => r.Text.Replace("&", "")));
+				var buttons = string.Join("   ", NegativeButtons.Concat(PositiveButtons).Select(r => r.Text.Replace("&", "")).ToArray());
 				clipboard.Text = $"{divider}{Title}\n{divider}{Text}\n{divider}{buttons}\n{divider}";
 				e.Handled = true;
 			}

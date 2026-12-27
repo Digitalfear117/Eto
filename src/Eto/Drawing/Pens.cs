@@ -1,4 +1,8 @@
+#if NET20
+using PenKey = Eto.Net20.Tuple<System.Int32, float, Eto.Drawing.DashStyle>;
+#else
 using PenKey = System.Tuple<System.Int32, float, Eto.Drawing.DashStyle>;
+#endif
 
 namespace Eto.Drawing;
 

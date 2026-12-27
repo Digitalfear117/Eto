@@ -1,3 +1,16 @@
+#if NET20
+namespace Eto.Forms;
+
+/// <summary>
+/// There is no safe serializer to use here, so only types that a handler or TypeConverter knows can be copied
+/// </summary>
+static class ObjectData
+{
+	internal static bool CanSerialize(Type type) => false;
+	internal static byte[] Serialize(object value, Type baseType) => null;
+	internal static object Deserialize(Stream stream, Type objectType) => null;
+}
+#else
 using System;
 using System.IO;
 using System.Runtime.Serialization;
@@ -120,3 +133,4 @@ class ObjectData
 	public object Value { get; set; }
 
 }
+#endif
